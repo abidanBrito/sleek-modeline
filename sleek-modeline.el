@@ -86,19 +86,22 @@ Suppressing it would break drag-to-resize.")
 (defvar sleek-modeline--default-mode-line mode-line-format
   "Storage for the default `mode-line-format'.")
 
-(defun sleek-modeline--segment-eval-form (seg)
-  "Return an (:eval ...) mode-line form for segment SEG."
-  (let* ((fn (plist-get seg :fn))
-         (sep (plist-get seg :separator))
-         (cond-var (plist-get seg :condition))
-         (core (if sep
-                   (let ((suffix (if (eq sep t)
-                                     '(sleek-modeline--separator)
-                                   sep)))
-                     `(when-let* ((result (,fn)))
-                        (concat result ,suffix)))
+(defun sleek-modeline--segment-eval-form (segment)
+  "Return an (:eval ...) mode-line form for segment SEGMENT."
+  (let* ((fn (plist-get segment :fn))
+         (separator (plist-get segment :separator))
+         (separator-position (or (plist-get segment :separator-position) 'after))
+         (condition (plist-get segment :condition))
+         (core (if separator
+                   (let ((separator-form (if (eq separator t)
+                                             '(sleek-modeline--separator)
+                                           separator)))
+                     `(when-let* ((segment-text (,fn)))
+                        (concat ,(when (memq separator-position '(before both)) separator-form)
+                                segment-text
+                                ,(when (memq separator-position '(after both)) separator-form))))
                  `(,fn)))
-         (form (if cond-var `(when ,cond-var ,core) core)))
+         (form (if condition `(when ,condition ,core) core)))
     `(:eval (unless (sleek-modeline--hide-inactive-p) ,form))))
 
 (defun sleek-modeline--build-format ()
@@ -252,9 +255,9 @@ we read `(face-background \\='default ...)'."
         (advice-add 'enable-theme :after #'sleek-modeline--after-theme-change)
 
         ;; Activate registered segments
-        (dolist (seg sleek-modeline--segment-registry)
-          (let ((condition (plist-get seg :condition))
-                (on-enable (plist-get seg :on-enable)))
+        (dolist (segment sleek-modeline--segment-registry)
+          (let ((condition (plist-get segment :condition))
+                (on-enable (plist-get segment :on-enable)))
             (when (and on-enable
                        (or (null condition) (symbol-value condition)))
               (funcall on-enable))))
@@ -303,9 +306,9 @@ we read `(face-background \\='default ...)'."
     (advice-remove 'enable-theme #'sleek-modeline--after-theme-change)
 
     ;; Deactivate registered segments
-    (dolist (seg sleek-modeline--segment-registry)
-      (let ((condition (plist-get seg :condition))
-            (on-disable (plist-get seg :on-disable)))
+    (dolist (segment sleek-modeline--segment-registry)
+      (let ((condition (plist-get segment :condition))
+            (on-disable (plist-get segment :on-disable)))
         (when (and on-disable
                    (or (null condition) (symbol-value condition)))
           (funcall on-disable)))))

@@ -95,7 +95,8 @@ Optionally dim or hide in inactive mode-lines."
 (sleek-modeline-register-segment 'major-mode
                                  :fn 'sleek-modeline-major-mode
                                  :side 'right
-                                 :priority 40)
+                                 :priority 40
+                                 :separator t)
 
 (provide 'sleek-modeline-major-mode)
 ;;; sleek-modeline-major-mode.el ends here

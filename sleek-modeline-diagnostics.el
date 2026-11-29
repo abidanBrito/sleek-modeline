@@ -265,7 +265,7 @@ This ensures no buffer-local hooks or cached state remain."
                                  :fn 'sleek-modeline-diagnostics
                                  :side 'right
                                  :priority 0
-                                 :separator t
+                                 :separator nil
                                  :condition 'sleek-modeline-enable-diagnostics
                                  :on-enable 'sleek-modeline-diagnostics-enable
                                  :on-disable 'sleek-modeline-diagnostics-disable)

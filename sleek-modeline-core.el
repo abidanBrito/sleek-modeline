@@ -27,6 +27,10 @@ Each entry is a plist with keys.
   :on-enable  symbol - Function called when `sleek-modeline-mode' activates.
   :on-disable symbol - Function called when `sleek-modeline-mode' deactivates.")
 
+(defvar sleek-modeline--side-has-output nil
+  "Non-nil once a segment on the side being rendered has displayed.
+Reset at the start of each side by `sleek-modeline--start-side'.")
+
 (defvar sleek-modeline--face-retry-count 0
   "Number of consecutive deferred `sleek-modeline--update-faces' retries.")
 
@@ -84,6 +88,13 @@ Requires `nerd-icons' package to be installed."
 (defcustom sleek-modeline-separator " » "
   "Separator string used between segments in the mode-line."
   :type 'string
+  :group 'sleek-modeline)
+
+(defcustom sleek-modeline-trim-leading-separator t
+  "Whether to omit the separator before the first visible segment of a side.
+When non-nil, the leading separator of the leftmost segment is dropped, so a
+side never starts with a dangling separator."
+  :type 'boolean
   :group 'sleek-modeline)
 
 (defcustom sleek-modeline-background nil
@@ -197,6 +208,15 @@ is always visually distinct from buffer content."
 (defun sleek-modeline--separator ()
   "Return the propertized segment separator."
   (propertize sleek-modeline-separator 'face 'sleek-modeline-separator-face))
+
+(defun sleek-modeline--leading-separator-p ()
+  "Return non-nil if the next segment should show its leading separator."
+  (or (not sleek-modeline-trim-leading-separator)
+      sleek-modeline--side-has-output))
+
+(defun sleek-modeline--start-side ()
+  "Mark the start of a mode-line side, before any segment gets rendered."
+  (setq sleek-modeline--side-has-output nil))
 
 (defun sleek-modeline--inactive-p ()
   "Return non-nil if the current mode-line is inactive."

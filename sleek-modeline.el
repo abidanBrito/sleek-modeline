@@ -89,8 +89,10 @@ Suppressing it would break drag-to-resize.")
 (defun sleek-modeline--segment-eval-form (segment)
   "Return an (:eval ...) mode-line form for segment SEGMENT."
   (let* ((fn (plist-get segment :fn))
+         (side (plist-get segment :side))
          (separator (plist-get segment :separator))
-         (separator-position (or (plist-get segment :separator-position) 'after))
+         (separator-position (or (plist-get segment :separator-position)
+                                 (if (eq side 'right) 'before 'after)))
          (condition (plist-get segment :condition))
          (core (if separator
                    (let* ((separator-form (if (eq separator t)
@@ -103,8 +105,8 @@ Suppressing it would break drag-to-resize.")
                      `(when-let* ((segment-label (,fn)))
                         (concat ,segment-prefix segment-label ,segment-suffix)))
                  `(,fn)))
-         (form (if condition `(when ,condition ,core) core)))
-    `(:eval (unless (sleek-modeline--hide-inactive-p) ,form))))
+         (guarded-core (if condition `(when ,condition ,core) core)))
+    `(:eval (unless (sleek-modeline--hide-inactive-p) ,guarded-core))))
 
 (defun sleek-modeline--build-format ()
   "Rebuild `sleek-modeline-format' from the segment registry."

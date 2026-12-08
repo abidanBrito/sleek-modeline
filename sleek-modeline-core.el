@@ -20,9 +20,15 @@ Each entry is a plist with keys.
   :fn         symbol - Display function (returns string or nil).
   :side       `left' or `right'.
   :priority   integer - Lower means further left, on either side.  Segments are
-              sorted ascending within their side.
-  :separator  nil | t | STRING - nil: no suffix; t: standard separator;
-              string: literal string to append after a non-nil result.
+              sorted ascending within their side.  Ignored if `:before' or
+              `:after' is set.
+  :before     symbol - Place it to the left of this segment (same side).
+  :after      symbol - Place it to the right of this segment (same side).
+  :separator  nil | t | STRING - nil: no separator; t: standard separator;
+              string: literal separator.
+  :separator-position
+              `before', `after' or `both' - Where the separator goes.  Defaults
+              to `after' on the left side and `before' on the right one.
   :condition  symbol - Variable that must be non-nil to display the segment.
   :on-enable  symbol - Function called when `sleek-modeline-mode' activates.
   :on-disable symbol - Function called when `sleek-modeline-mode' deactivates.")

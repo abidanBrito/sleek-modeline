@@ -112,16 +112,39 @@ Suppressing it would break drag-to-resize.")
          (guarded-core (if condition `(when ,condition ,core) core)))
     `(:eval (unless (sleek-modeline--hide-inactive-p) ,guarded-core))))
 
+(defun sleek-modeline--insert-segment (segment segments)
+  "Insert SEGMENT into SEGMENTS, next to the one it's relative to.
+Add it at the end if there's no such segment."
+  (let* ((before (plist-get segment :before))
+         (target (or before (plist-get segment :after)))
+         (names (mapcar (lambda (s) (plist-get s :name)) segments))
+         (index (seq-position names target))
+         (position (cond ((null index) (length segments))
+                         (before index)
+                         (t (1+ index)))))
+    (append (seq-take segments position)
+            (list segment)
+            (seq-drop segments position))))
+
+(defun sleek-modeline--side-segments (side)
+  "Return the segments on SIDE, in display order.
+Sort them by `:priority', then insert the ones with `:before' or `:after'."
+  (let* ((segments (seq-filter (lambda (s) (eq (plist-get s :side) side))
+                               sleek-modeline--segment-registry))
+         (relative (seq-filter (lambda (s)
+                                 (or (plist-get s :before) (plist-get s :after)))
+                               segments))
+         (ordered (sort (seq-difference segments relative)
+                        (lambda (a b)
+                          (< (plist-get a :priority) (plist-get b :priority))))))
+    (dolist (segment (reverse relative))
+      (setq ordered (sleek-modeline--insert-segment segment ordered)))
+    ordered))
+
 (defun sleek-modeline--build-format ()
   "Rebuild `sleek-modeline-format' from the segment registry."
-  (let* ((by-priority (lambda (a b)
-                        (< (plist-get a :priority) (plist-get b :priority))))
-         (left  (sort (seq-filter (lambda (s) (eq (plist-get s :side) 'left))
-                                  sleek-modeline--segment-registry)
-                      by-priority))
-         (right (sort (seq-filter (lambda (s) (eq (plist-get s :side) 'right))
-                                  sleek-modeline--segment-registry)
-                      by-priority)))
+  (let ((left (sleek-modeline--side-segments 'left))
+        (right (sleek-modeline--side-segments 'right)))
     (setq sleek-modeline-format
           `("%e"
             (:eval (unless (sleek-modeline--hide-inactive-p)

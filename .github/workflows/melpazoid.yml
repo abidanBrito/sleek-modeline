@@ -20,7 +20,9 @@ jobs:
 
     - name: Install melpazoid
       run: |
-        sudo apt-get install emacs && emacs --version
+        sudo apt-get update
+        sudo apt-get install emacs
+        emacs --version
         git clone --depth 1 https://github.com/riscy/melpazoid.git ~/melpazoid
 
     - name: Run melpazoid

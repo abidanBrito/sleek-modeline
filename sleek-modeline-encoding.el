@@ -18,6 +18,11 @@
     map)
   "Keymap active on the encoding segment of `sleek-modeline'.")
 
+(defcustom sleek-modeline-enable-encoding t
+  "Whether to show the encoding segment."
+  :type 'boolean
+  :group 'sleek-modeline)
+
 (defcustom sleek-modeline-hide-encoding-inactive nil
   "Hide the encoding indicator in inactive modelines."
   :type 'boolean
@@ -88,7 +93,8 @@ Dim or hide in inactive mode-lines according to configuration."
                                  :fn 'sleek-modeline-encoding-indicator
                                  :side 'right
                                  :priority 11
-                                 :separator t)
+                                 :separator t
+                                 :condition 'sleek-modeline-enable-encoding)
 
 (provide 'sleek-modeline-encoding)
 ;;; sleek-modeline-encoding.el ends here

@@ -13,8 +13,11 @@
 
 (require 'sleek-modeline-core)
 
-(defcustom sleek-modeline-show-modal-state nil
-  "Whether to show modal editing state (Evil/Meow) marker."
+(define-obsolete-variable-alias 'sleek-modeline-show-modal-state
+  'sleek-modeline-enable-modal-state "1.2.0")
+
+(defcustom sleek-modeline-enable-modal-state nil
+  "Whether to show the modal state segment."
   :type 'boolean
   :group 'sleek-modeline)
 
@@ -42,31 +45,30 @@
 (defun sleek-modeline--modal-state ()
   "Return the current modal editing state as a single letter, or nil.
 Checks `evil-mode' first, then `meow-mode'.  Returns nil if neither is active."
-  (when sleek-modeline-show-modal-state
-    (cond
-     ((and (featurep 'evil)
-           (bound-and-true-p evil-local-mode)
-           (boundp 'evil-state))
-      (pcase evil-state
-        ('normal "N")
-        ('insert "I")
-        ('visual "V")
-        ('replace "R")
-        ('operator "O")
-        ('motion "M")
-        ('emacs "E")
-        (_ "?")))
-     ((and (featurep 'meow)
-           (bound-and-true-p meow-mode)
-           (boundp 'meow--current-state))
-      (pcase meow--current-state
-        ('normal "N")
-        ('insert "I")
-        ('keypad "K")
-        ('motion "M")
-        ('beacon "B")
-        (_ "?")))
-     (t nil))))
+  (cond
+   ((and (featurep 'evil)
+         (bound-and-true-p evil-local-mode)
+         (boundp 'evil-state))
+    (pcase evil-state
+      ('normal "N")
+      ('insert "I")
+      ('visual "V")
+      ('replace "R")
+      ('operator "O")
+      ('motion "M")
+      ('emacs "E")
+      (_ "?")))
+   ((and (featurep 'meow)
+         (bound-and-true-p meow-mode)
+         (boundp 'meow--current-state))
+    (pcase meow--current-state
+      ('normal "N")
+      ('insert "I")
+      ('keypad "K")
+      ('motion "M")
+      ('beacon "B")
+      (_ "?")))
+   (t nil)))
 
 (defun sleek-modeline-modal-state-marker ()
   "Return a propertized, modal state marker with state-dependent background.
@@ -91,7 +93,8 @@ or hide it entirely when `sleek-modeline-hide-modal-inactive' is non-nil."
                                  :fn 'sleek-modeline-modal-state-marker
                                  :side 'left
                                  :priority 0
-                                 :separator " ")
+                                 :separator " "
+                                 :condition 'sleek-modeline-enable-modal-state)
 
 (provide 'sleek-modeline-modal)
 ;;; sleek-modeline-modal.el ends here

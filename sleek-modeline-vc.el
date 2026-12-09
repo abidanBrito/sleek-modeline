@@ -49,8 +49,8 @@ When nil, shows the git branch icon."
   :group 'sleek-modeline)
 
 (defcustom sleek-modeline-vc-show-status-symbol t
-  "Whether to show a symbol indicating the VC state after the branch name.
-When non-nil, appends a symbol: `~' modified, `+' added, `-' removed,
+  "Whether to show a symbol indicating the VC state before the branch name.
+When non-nil, prepends a symbol: `~' modified, `+' added, `-' removed,
 `!' conflict/needs-merge, `↓' needs-update, `?' unregistered."
   :type 'boolean
   :group 'sleek-modeline)

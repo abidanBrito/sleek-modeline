@@ -18,6 +18,11 @@
     map)
   "Keymap active on the line ending segment of `sleek-modeline'.")
 
+(defcustom sleek-modeline-enable-line-ending t
+  "Whether to show the line ending segment."
+  :type 'boolean
+  :group 'sleek-modeline)
+
 (defcustom sleek-modeline-hide-line-ending-inactive nil
   "Hide the line ending style in inactive modelines."
   :type 'boolean
@@ -69,7 +74,8 @@ Dim or hide in inactive mode-lines according to configuration."
                                  :fn 'sleek-modeline-line-ending-indicator
                                  :side 'right
                                  :priority 10
-                                 :separator t)
+                                 :separator t
+                                 :condition 'sleek-modeline-enable-line-ending)
 
 (provide 'sleek-modeline-line-ending)
 ;;; sleek-modeline-line-ending.el ends here

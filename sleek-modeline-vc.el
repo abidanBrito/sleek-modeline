@@ -18,6 +18,13 @@
 ;; NOTE(abi): optional dependency; only gets loaded if available.
 (declare-function nerd-icons-octicon "ext:nerd-icons")
 
+(defcustom sleek-modeline-enable-vc t
+  "Whether to show the version control segment.
+Toggle `sleek-modeline-mode' after changing it, so its
+cache-invalidation hooks are installed or removed."
+  :type 'boolean
+  :group 'sleek-modeline)
+
 (defcustom sleek-modeline-vc-show-icon t
   "Whether to show the branch icon in the version control segment.
 Requires `nerd-icons' package to be installed."
@@ -237,6 +244,7 @@ Call this once inside `sleek-modeline-mode' activation."
                                  :side 'right
                                  :priority 20
                                  :separator t
+                                 :condition 'sleek-modeline-enable-vc
                                  :on-enable 'sleek-modeline-vc-enable
                                  :on-disable 'sleek-modeline-vc-disable)
 

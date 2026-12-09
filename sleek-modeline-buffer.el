@@ -16,6 +16,11 @@
 ;; NOTE(abi): optional dependency; only gets loaded if available.
 (declare-function nerd-icons-icon-for-file "ext:nerd-icons")
 
+(defcustom sleek-modeline-enable-buffer-name t
+  "Whether to show the buffer name segment."
+  :type 'boolean
+  :group 'sleek-modeline)
+
 (defcustom sleek-modeline-highlight-modified-buffer-name t
   "Whether to highlight the buffer name when it has unsaved changes.
 When non-nil, modified buffers will use
@@ -82,7 +87,8 @@ the mode-line is inactive according to configuration."
 (sleek-modeline-register-segment 'buffer-name
                                  :fn 'sleek-modeline-buffer-name
                                  :side 'left
-                                 :priority 20)
+                                 :priority 20
+                                 :condition 'sleek-modeline-enable-buffer-name)
 
 (provide 'sleek-modeline-buffer)
 ;;; sleek-modeline-buffer.el ends here

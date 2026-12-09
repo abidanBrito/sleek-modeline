@@ -22,6 +22,11 @@
     map)
   "Keymap active on the major mode segment of `sleek-modeline'.")
 
+(defcustom sleek-modeline-enable-major-mode t
+  "Whether to show the major mode segment."
+  :type 'boolean
+  :group 'sleek-modeline)
+
 (defcustom sleek-modeline-hide-major-mode-inactive nil
   "Hide the major mode name in inactive modelines."
   :type 'boolean
@@ -96,7 +101,8 @@ Optionally dim or hide in inactive mode-lines."
                                  :fn 'sleek-modeline-major-mode
                                  :side 'right
                                  :priority 40
-                                 :separator t)
+                                 :separator t
+                                 :condition 'sleek-modeline-enable-major-mode)
 
 (provide 'sleek-modeline-major-mode)
 ;;; sleek-modeline-major-mode.el ends here

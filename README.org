@@ -9,22 +9,27 @@
 [[https://stable.melpa.org/#/sleek-modeline][file:https://stable.melpa.org/packages/sleek-modeline-badge.svg]]
 [[https://github.com/abidanBrito/sleek-modeline/blob/main/LICENSE][file:https://img.shields.io/badge/License-MIT-orange.svg]]
 
-The default Emacs mode-line is functional but visually dated and hard to configure. =sleek-modeline= replaces it with a minimal, elegant alternative built from a fixed set of /segments/ (buffer name, major mode, version control, diagnostics, project, LSP, and so on).
+* About
 
-Nothing is chosen for you at runtime: the default segments are fixed, modelled on what most modern editors show. Each one can be toggled, reconfigured, reordered, or replaced. You may also [[#Extending][register your own]].
+A highly configurable, segment-based replacement for the default Emacs mode-line. It is composed of independent /segments/: buffer name, major mode, version control, diagnostics, LSP, project, encoding, line endings and more.
+
+The default segments are fixed and modelled after what most modern editors show. Each segment can be toggled, configured, reordered or replaced. You can also [[#Extending][register your own]].
 
 [[file:assets/sleek_modeline_screenshot.png]]
 
 * Table of Contents
 
+- [[#About][About]]
 - [[#Features][Features]]
 - [[#Installation][Installation]]
+- [[#Usage][Usage]]
 - [[#Customization][Customization]]
   - [[#General][General]]
   - [[#Inactive-mode-line][Inactive mode-line]]
   - [[#Segments][Segments]]
     - [[#Version-Control][Version Control]]
     - [[#Diagnostics][Diagnostics]]
+    - [[#Encoding][Encoding]]
     - [[#Project][Project]]
     - [[#LSP][LSP]]
 - [[#Interactions][Interactions]]
@@ -34,14 +39,15 @@ Nothing is chosen for you at runtime: the default segments are fixed, modelled o
 
 * Features
 
-+ Minimal, left/right-aligned layout.
++ Left/right-aligned layout.
 + Configurable size / height via a box property.
 + Buffer name with optional icon and modified-state highlighting.
 + Major mode display with suffix indicators stripped.
 + Modal editing state marker (=evil= and =meow= support).
-+ Line ending indicator (shown only for file-backed buffers).
-+ Version control segment: branch name with icon and state-aware coloring.
-+ Diagnostics segment: error, warning and info counts (support both =flycheck= and =flymake= integration).
++ Line ending indicator (shown only for file-backed buffers). Click to toggle between LF and CRLF.
++ Encoding indicator (shown only for file-backed buffers), optionally hidden for UTF-8 and undecided encodings. Click to change the coding system.
++ Version control segment: state symbol, branch name and icon, with state-aware coloring.
++ Diagnostics segment: error, warning and info counts (supports both =flycheck= and =flymake=). Click to list all diagnostics.
 + Project name segment (supports both =projectile= and the built-in =project.el=).
 + LSP indicator segment (supports both =eglot= and =lsp-mode= backends).
 + Optional =nerd-icons= support throughout, with Unicode fallbacks when unavailable.
@@ -50,7 +56,7 @@ Nothing is chosen for you at runtime: the default segments are fixed, modelled o
 
 * Installation
 
-=sleek-modeline= is available on [[https://melpa.org/#/sleek-modeline][MELPA]]. With MELPA in your =package-archives=, install it with =M-x package-install RET sleek-modeline RET=, or use one of the declarative recipes below.
+=sleek-modeline= targets GNU Emacs 30.1 and newer. It is available on [[https://melpa.org/#/sleek-modeline][MELPA]]. With MELPA in your =package-archives=, install it with =M-x package-install RET sleek-modeline RET=, or use one of the declarative recipes below.
 
 ** From MELPA
 
@@ -63,7 +69,7 @@ Nothing is chosen for you at runtime: the default segments are fixed, modelled o
 
 ** From Git
 
-Using =use-package='s built-in =:vc= keyword (Emacs 30.1+):
+Using =use-package='s built-in =:vc= keyword:
 
 #+begin_src emacs-lisp
   (use-package sleek-modeline
@@ -109,62 +115,74 @@ Or without =use-package=:
   (sleek-modeline-mode 1)
 #+end_src
 
+* Usage
+
+Enable the mode, either from your init file as shown above or interactively with =M-x sleek-modeline-mode=. Disabling it restores the mode-line you had before.
+
+Set options before enabling the mode, e.g. with =use-package='s =:custom=. Some options apply immediately when changed later, but not all of them, so if a change doesn't show up, toggle the mode off and on. After registering or re-prioritising a segment, =M-x sleek-modeline-refresh= is enough.
+
 * Customization
 
-All options live under =M-x customize-group RET sleek-modeline=. Here are the main ones:
+All options live under =M-x customize-group RET sleek-modeline=, and all faces under =M-x customize-group RET sleek-modeline-faces=. Here are the main options:
 
 ** General
 
-| Variable                                      | Default | Description                                                          |
-|-----------------------------------------------+---------+----------------------------------------------------------------------|
-| =sleek-modeline-size=                           | =small=   | Mode-line height: =small=, =medium= or =large=.                            |
-| =sleek-modeline-height=                         | =nil=     | Custom box height in pixels. Overrides =sleek-modeline-size= when set. |
-| =sleek-modeline-show-icons=                     | =t=       | Show nerd-icons throughout. Requires =nerd-icons=.                     |
-| =sleek-modeline-background=                     | =nil=     | Custom mode-line background color. If nil, derives from =default= face. |
-| =sleek-modeline-edge-padding=                   | =2=       | Number of spaces added at the left and right edges.                  |
-| =sleek-modeline-highlight-modified-buffer-name= | =t=       | Highlight the buffer name when it has unsaved changes.               |
-| =sleek-modeline-show-modal-state=               | =nil=     | Show a modal editing state marker (=evil= / =meow=).                     |
-| =sleek-modeline-separator=                      | =" » "=   | Separator string between right-side segments.                        |
-| =sleek-modeline-suppress-default-mouse=         | =t=       | Disable Emacs' stock mode-line mouse actions and echo-area hints, keeping only the segment bindings sleek-modeline adds. |
-| =sleek-modeline-disabled-modes=                 | =nil=     | List of major modes for which the mode-line is hidden. Matches with =derived-mode-p=, so descendant modes are also covered.  |
-| =sleek-modeline-use-delight-for-major-mode=     | =nil=     | Allow using the customised major mode name from  =delight=           |
+| Variable                                        | Default | Description                                                                                                                 |
+|-------------------------------------------------+---------+-----------------------------------------------------------------------------------------------------------------------------|
+| =sleek-modeline-size=                           | =small= | Mode-line height: =small=, =medium= or =large=.                                                                             |
+| =sleek-modeline-height=                         | =nil=   | Custom box height in pixels. Overrides =sleek-modeline-size= when set.                                                      |
+| =sleek-modeline-show-icons=                     | =t=     | Show nerd-icons throughout. Requires =nerd-icons=.                                                                          |
+| =sleek-modeline-background=                     | =nil=   | Custom mode-line background color. If nil, derives from =default= face.                                                     |
+| =sleek-modeline-edge-padding=                   | =2=     | Number of spaces added at the left and right edges.                                                                         |
+| =sleek-modeline-highlight-modified-buffer-name= | =t=     | Highlight the buffer name when it has unsaved changes.                                                                      |
+| =sleek-modeline-separator=                      | =" » "= | Separator string between right-side segments.                                                                               |
+| =sleek-modeline-suppress-default-mouse=         | =t=     | Disable Emacs' stock mode-line mouse actions and echo-area hints, keeping only the segment bindings sleek-modeline adds.    |
+| =sleek-modeline-disabled-modes=                 | =nil=   | List of major modes for which the mode-line is hidden. Matches with =derived-mode-p=, so descendant modes are also covered. |
+| =sleek-modeline-use-delight-for-major-mode=     | =nil=   | Allow using the customised major mode name from  =delight=                                                                  |
 
 ** Inactive mode-line
 
 =sleek-modeline-hide-inactive= is the master switch: when non-nil, every segment is blanked on non-selected windows and the bar blends into the buffer background. The bar keeps its height, so that changing focus never shifts the window layout.
 
-| Variable                        | Default | Description                                                        |
-|---------------------------------+---------+--------------------------------------------------------------------|
-| =sleek-modeline-hide-inactive=    | =nil=   | Blank the entire mode-line on non-selected windows.                |
+| Variable                       | Default | Description                                         |
+|--------------------------------+---------+-----------------------------------------------------|
+| =sleek-modeline-hide-inactive= | =nil=   | Blank the entire mode-line on non-selected windows. |
 
 The options below instead hide *individual* segments when the mode-line belongs to a non-selected window.
 
-| Variable                                  | Default | Description                                       |
-|-------------------------------------------+---------+---------------------------------------------------|
-| =sleek-modeline-hide-file-icon-inactive=    | =nil=   | Hide the file icon in inactive mode-lines.        |
-| =sleek-modeline-hide-major-mode-inactive=   | =nil=   | Hide the major mode name in inactive mode-lines.  |
-| =sleek-modeline-hide-line-ending-inactive=  | =nil=   | Hide the line ending style in inactive mode-lines.|
-| =sleek-modeline-hide-modal-inactive=        | =nil=   | Hide the modal state marker in inactive mode-lines.|
+| Variable                                   | Default | Description                                         |
+|--------------------------------------------+---------+-----------------------------------------------------|
+| =sleek-modeline-hide-file-icon-inactive=   | =nil=   | Hide the file icon in inactive mode-lines.          |
+| =sleek-modeline-hide-major-mode-inactive=  | =nil=   | Hide the major mode name in inactive mode-lines.    |
+| =sleek-modeline-hide-line-ending-inactive= | =nil=   | Hide the line ending style in inactive mode-lines.  |
+| =sleek-modeline-hide-modal-inactive=       | =nil=   | Hide the modal state marker in inactive mode-lines. |
+| =sleek-modeline-hide-encoding-inactive=    | =nil=   | Hide the encoding in inactive mode-lines.           |
 
 ** Segments
 
-Top-level switches for optional segments. Disabling one prevents its package from being loaded.
+These are all the built-in segments, in the order they appear on each side. The /Switch/ column lists the option that turns a segment off. For diagnostics, project and LSP, turning the switch off also skips loading that module. After changing one of those, or the =vc= switch, toggle =sleek-modeline-mode= off and on. To move a segment, see [[#Extending][Extending]].
 
-| Variable                          | Default | Description                              |
-|-----------------------------------+---------+------------------------------------------|
-| =sleek-modeline-enable-diagnostics= | =t=     | Enable the diagnostics (Flycheck) segment. |
-| =sleek-modeline-enable-project=     | =t=     | Enable the project name segment.           |
-| =sleek-modeline-enable-lsp=         | =t=     | Enable the LSP indicator segment.          |
+| Segment (=:name=) | Side  | Priority | Defined in                      | Switch                                               |
+|-------------------+-------+----------+---------------------------------+------------------------------------------------------|
+| =modal-state=     | left  |        0 | =sleek-modeline-modal.el=       | =sleek-modeline-enable-modal-state= (off by default) |
+| =project=         | left  |       10 | =sleek-modeline-project.el=     | =sleek-modeline-enable-project=                      |
+| =buffer-name=     | left  |       20 | =sleek-modeline-buffer.el=      | =sleek-modeline-enable-buffer-name=                  |
+| =diagnostics=     | right |        0 | =sleek-modeline-diagnostics.el= | =sleek-modeline-enable-diagnostics=                  |
+| =line-ending=     | right |       10 | =sleek-modeline-line-ending.el= | =sleek-modeline-enable-line-ending=                  |
+| =encoding=        | right |       11 | =sleek-modeline-encoding.el=    | =sleek-modeline-enable-encoding=                     |
+| =vc=              | right |       20 | =sleek-modeline-vc.el=          | =sleek-modeline-enable-vc=                           |
+| =lsp=             | right |       30 | =sleek-modeline-lsp.el=         | =sleek-modeline-enable-lsp=                          |
+| =major-mode=      | right |       40 | =sleek-modeline-major-mode.el=  | =sleek-modeline-enable-major-mode=                   |
 
 *** Version Control
 
-| Variable                              | Default | Description                                                           |
-|---------------------------------------+---------+-----------------------------------------------------------------------|
-| =sleek-modeline-vc-show-icon=           | =t=     | Show a branch icon. Requires =nerd-icons=.                              |
-| =sleek-modeline-vc-use-github-icon=     | =nil=   | Use the GitHub mark icon instead of the git branch icon.              |
-| =sleek-modeline-vc-show-status-symbol=  | =t=     | Append a symbol indicating VC state: =~= modified, =+= added, =-= removed, =!= conflict, =↓= needs update, =?= unregistered. |
-| =sleek-modeline-hide-vc-icon-inactive=  | =nil=   | Hide the VC icon in inactive mode-lines.                              |
-| =sleek-modeline-hide-vc-branch-inactive= | =nil=   | Hide the VC branch name in inactive mode-lines.                       |
+| Variable                                 | Default | Description                                                                                                                                       |
+|------------------------------------------+---------+---------------------------------------------------------------------------------------------------------------------------------------------------|
+| =sleek-modeline-vc-show-icon=            | =t=     | Show a branch icon. Requires =nerd-icons=.                                                                                                        |
+| =sleek-modeline-vc-use-github-icon=      | =nil=   | Use the GitHub mark icon instead of the git branch icon.                                                                                          |
+| =sleek-modeline-vc-show-status-symbol=   | =t=     | Prefix the branch name with a symbol indicating VC state: =~= modified, =+= added, =-= removed, =!= conflict, =↓= needs update, =?= unregistered. |
+| =sleek-modeline-hide-vc-icon-inactive=   | =nil=   | Hide the VC icon in inactive mode-lines.                                                                                                          |
+| =sleek-modeline-hide-vc-branch-inactive= | =nil=   | Hide the VC branch name in inactive mode-lines.                                                                                                   |
 
 *** Diagnostics
 
@@ -176,33 +194,38 @@ Top-level switches for optional segments. Disabling one prevents its package fro
 | =sleek-modeline-diagnostics-info-symbol=    | ="●"=   | Symbol for info notes.                 |
 | =sleek-modeline-diagnostics-ok-symbol=      | =nil=   | Symbol shown when the buffer is clean. |
 
+*** Encoding
+
+| Variable                                 | Default | Description                                                    |
+|------------------------------------------+---------+----------------------------------------------------------------|
+| =sleek-modeline-encoding-hide-utf-8=     | =nil=   | Hide the segment for UTF-8 buffers, showing only unusual ones. |
+| =sleek-modeline-encoding-hide-undecided= | =nil=   | Hide the segment for undecided encodings (e.g. plain ASCII).   |
+
 *** Project
 
-| Variable                                  | Default | Description                                    |
-|-------------------------------------------+---------+------------------------------------------------|
-| =sleek-modeline-hide-project-name-inactive= | =nil=   | Hide the project name in inactive mode-lines.  |
+| Variable                                    | Default | Description                                   |
+|---------------------------------------------+---------+-----------------------------------------------|
+| =sleek-modeline-hide-project-name-inactive= | =nil=   | Hide the project name in inactive mode-lines. |
 
 *** LSP
 
-| Variable                          | Default | Description                                                      |
-|-----------------------------------+---------+------------------------------------------------------------------|
-| =sleek-modeline-lsp-symbol=         | ="LSP"= | Fallback text when =nerd-icons= is unavailable or icons are off. |
-| =sleek-modeline-lsp-show-name=      | =nil=   | Show the LSP server name next to the icon.                       |
-| =sleek-modeline-hide-lsp-inactive=  | =nil=   | Hide the LSP indicator in inactive mode-lines.                   |
+| Variable                            | Default | Description                                                                                                                |
+|-------------------------------------+---------+----------------------------------------------------------------------------------------------------------------------------|
+| =sleek-modeline-lsp-symbol=         | ="LSP"= | Fallback text when =nerd-icons= is unavailable or icons are off.                                                           |
+| =sleek-modeline-lsp-show-name=      | =nil=   | Show the LSP server name(s) next to the icon.                                                                              |
+| =sleek-modeline-lsp-collapse-names= | =nil=   | With several servers, show only the first name plus a count (e.g. =pyright [2]=). Requires =sleek-modeline-lsp-show-name=. |
+| =sleek-modeline-hide-lsp-inactive=  | =nil=   | Hide the LSP indicator in inactive mode-lines.                                                                             |
 
 ** Example configuration
 
 #+begin_src emacs-lisp
   (use-package sleek-modeline
-    :straight (sleek-modeline
-               :type git
-               :host github
-               :repo "abidanBrito/sleek-modeline")
+    :ensure t
     :custom
     (sleek-modeline-size 'medium)
-    (sleek-modeline-show-modal-state t)
+    (sleek-modeline-enable-modal-state t)
     (sleek-modeline-separator " | ")
-    (sleek-modeline-vc-use-github-icon nil)
+    (sleek-modeline-encoding-hide-utf-8 t)
     (sleek-modeline-diagnostics-ok-symbol "✓")
     (sleek-modeline-disabled-modes '(dired-mode vterm-mode help-mode))
     :config
@@ -211,16 +234,18 @@ Top-level switches for optional segments. Disabling one prevents its package fro
 
 * Interactions
 
-Several segments respond to the mouse. Hovering shows a short tooltip in the echo area. A couple also react to clicks.
+Several segments respond to the mouse. Hovering shows a short tooltip in the echo area, and some also react to clicks.
 
-| Segment         | Hover shows                                                              | Click                                                   |
-|-----------------+-------------------------------------------------------------------------+---------------------------------------------------------|
-| Buffer name     | The file path, or a note when the buffer is not file-backed.            | N/A                                                     |
-| Major mode      | A hint to list minor modes.                                             | =mouse-1= pops up a menu of active minor modes, and selecting one describes it. |
-| Version control | The VC backend and, for Git, commits behind/ahead of the upstream.         | N/A                                                     |
-| Project         | The project backend and its root directory.                            | N/A                                                    |
-| Line ending     | The line-ending convention.                                            | N/A                                                     |
-| LSP             | The active LSP server name.                                            | N/A                                                     |
+| Segment         | Hover shows                                                        | Click                                                                                          |
+|-----------------+--------------------------------------------------------------------+------------------------------------------------------------------------------------------------|
+| Buffer name     | The file path, or a note when the buffer is not file-backed.       | N/A                                                                                            |
+| Major mode      | A hint to list minor modes.                                        | =mouse-1= pops up a menu of active minor modes, and selecting one describes it.                |
+| Version control | The VC backend and, for Git, commits behind/ahead of the upstream. | N/A                                                                                            |
+| Diagnostics     | A hint to list all diagnostics.                                    | =mouse-1= lists all diagnostics (=flycheck-list-errors= or =flymake-show-buffer-diagnostics=). |
+| Project         | The project backend and its root directory.                        | N/A                                                                                            |
+| Encoding        | The full coding system name.                                       | =mouse-1= runs =set-buffer-file-coding-system=.                                                |
+| Line ending     | The line-ending convention.                                        | =mouse-1= toggles between LF and CRLF.                                                         |
+| LSP             | The active LSP server name(s).                                     | N/A                                                                                            |
 
 Dragging the mode-line with =mouse-1= resizes the window, just as in stock Emacs. Setting =sleek-modeline-suppress-default-mouse= to =t= (the default) disables Emacs' other built-in mode-line mouse actions and their echo-area hints, but leaves the segment tooltips and drag-to-resize intact.
 
@@ -242,20 +267,31 @@ Segments are self-registering: each built-in segment calls =sleek-modeline-regis
     :separator t)
 #+end_src
 
-Registering a segment under a =:name= that already exists replaces it, so you can override a built-in segment by re-registering its name. The mode-line format is built when =sleek-modeline-mode= is enabled; after registering, removing, or reprioritising a segment while the mode is already on, call =M-x sleek-modeline-refresh= to recompute the format in place. Segments that need to install their own hooks through =:on-enable= should be added before enabling the mode.
+Registering a segment under a =:name= that already exists replaces it, so you can override a built-in segment by re-registering its name. This is also how you move one. Re-registering replaces the whole plist, so copy the segment's registration from the bottom of the file listed in [[#Segments][Segments]] and change only what you need. For example, to move the encoding next to the major mode:
+
+#+begin_src emacs-lisp
+  (with-eval-after-load 'sleek-modeline-encoding
+    (sleek-modeline-register-segment 'encoding
+      :fn 'sleek-modeline-encoding-indicator
+      :side 'right
+      :priority 35
+      :separator t))
+#+end_src
+
+The mode-line format is built when =sleek-modeline-mode= is enabled; after registering or re-prioritising a segment while the mode is already on, call =M-x sleek-modeline-refresh= to recompute the format in place. Segments that need to install their own hooks through =:on-enable= should be added before enabling the mode.
 
 Supported keys:
 
-| Key          | Description                                                                                   |
-|--------------+-----------------------------------------------------------------------------------------------|
-| =:name=        | Symbol uniquely identifying the segment. Re-using a name replaces the existing segment.       |
-| =:fn=          | Symbol naming the display function. It takes no arguments and returns a string or nil.        |
-| =:side=        | =left= or =right=.                                                                                |
-| =:priority=    | Integer ordering within a side. Lower values sit closer to the outer edge.                   |
-| =:separator=   | =nil= for no suffix, =t= for the standard =sleek-modeline-separator=, or a literal string to append after a non-nil result. |
-| =:condition=   | Optional variable that must be non-nil for the segment to display.                            |
-| =:on-enable=   | Optional function called when =sleek-modeline-mode= activates (e.g. to add hooks).             |
-| =:on-disable=  | Optional function called when =sleek-modeline-mode= deactivates (e.g. to remove them).         |
+| Key           | Description                                                                                                                 |
+|---------------+-----------------------------------------------------------------------------------------------------------------------------|
+| =:name=       | Symbol uniquely identifying the segment. Re-using a name replaces the existing segment.                                     |
+| =:fn=         | Symbol naming the display function. It takes no arguments and returns a string or nil.                                      |
+| =:side=       | =left= or =right=.                                                                                                          |
+| =:priority=   | Integer ordering within a side, sorted ascending: lower values sit further left on either side.                             |
+| =:separator=  | =nil= for no suffix, =t= for the standard =sleek-modeline-separator=, or a literal string to append after a non-nil result. |
+| =:condition=  | Optional variable that must be non-nil for the segment to display.                                                          |
+| =:on-enable=  | Optional function called when =sleek-modeline-mode= activates (e.g. to add hooks).                                          |
+| =:on-disable= | Optional function called when =sleek-modeline-mode= deactivates (e.g. to remove them).                                      |
 
 Built a segment you like? Please [[https://github.com/abidanBrito/sleek-modeline/issues][open an issue]] and send a pull request. See [[#Contributing][Contributing]] first.
 

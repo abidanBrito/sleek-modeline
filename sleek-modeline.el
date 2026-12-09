@@ -24,20 +24,24 @@
 (require 'sleek-modeline-vc)
 
 
+;; NOTE(abi): these gate lazy loading of their modules, so they live here.
 (defcustom sleek-modeline-enable-diagnostics t
-  "Enable diagnostics segment integration in sleek-modeline."
+  "Whether to show the diagnostics segment.
+Toggle `sleek-modeline-mode' after changing it."
   :type 'boolean
   :group 'sleek-modeline)
 
 (defcustom sleek-modeline-enable-project t
-  "Enable project name segment integration in sleek-modeline.
+  "Whether to show the project name segment.
+Toggle `sleek-modeline-mode' after changing it.
 Supports `projectile' and the built-in `project.el', preferring
 projectile when both are active."
   :type 'boolean
   :group 'sleek-modeline)
 
 (defcustom sleek-modeline-enable-lsp t
-  "Enable LSP segment integration in sleek-modeline.
+  "Whether to show the LSP segment.
+Toggle `sleek-modeline-mode' after changing it.
 Supports `eglot' and `lsp-mode' backends."
   :type 'boolean
   :group 'sleek-modeline)

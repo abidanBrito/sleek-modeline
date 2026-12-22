@@ -74,7 +74,7 @@ Used for removed, conflict, unregistered, or needs-merge states."
   :group 'sleek-modeline-faces)
 
 (defvar sleek-modeline-vc--enabled nil
-  "Non-nil means vc segment hooks are installed globally.")
+  "Non-nil means VC segment hooks are installed globally.")
 
 (defvar-local sleek-modeline-vc--state-cache 'unset
   "Buffer-local cached `vc-state' result.
@@ -218,7 +218,7 @@ Returns nil if not in a version-controlled file or if an error occurs."
     (error nil)))
 
 (defun sleek-modeline-vc-enable ()
-  "Enable vc segment hook wiring for cache invalidation.
+  "Enable VC segment hook wiring for cache invalidation.
 Call this once inside `sleek-modeline-mode' activation."
   (unless sleek-modeline-vc--enabled
     (setq sleek-modeline-vc--enabled t)
@@ -228,7 +228,7 @@ Call this once inside `sleek-modeline-mode' activation."
     (add-hook 'vc-post-command-functions #'sleek-modeline-vc--post-command)))
 
 (defun sleek-modeline-vc-disable ()
-  "Disable vc segment hook wiring and clear all buffer caches."
+  "Disable VC segment hook wiring and clear all buffer caches."
   (when sleek-modeline-vc--enabled
     (setq sleek-modeline-vc--enabled nil)
     (remove-hook 'after-save-hook #'sleek-modeline-vc--invalidate-cache)

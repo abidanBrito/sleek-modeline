@@ -17,6 +17,7 @@
 
 ;; NOTE(abi): optional dependency; only gets loaded if available.
 (declare-function nerd-icons-octicon "ext:nerd-icons")
+(declare-function magit-status "ext:magit-status")
 
 (defcustom sleek-modeline-enable-vc t
   "Whether to show the version control segment.
@@ -55,6 +56,12 @@ When non-nil, prepends a symbol: `~' modified, `+' added, `-' removed,
   :type 'boolean
   :group 'sleek-modeline)
 
+(defcustom sleek-modeline-vc-prefer-magit t
+  "Whether \\`mouse-1' runs `magit-status' on the VC segment.
+Falls back to `vc-dir' when nil or when Magit is unavailable."
+  :type 'boolean
+  :group 'sleek-modeline)
+
 (defface sleek-modeline-vc-face
   '((t (:weight bold)))
   "Face for the branch icon and branch name in `sleek-modeline'.
@@ -75,6 +82,12 @@ Used for removed, conflict, unregistered, or needs-merge states."
 
 (defvar sleek-modeline-vc--enabled nil
   "Non-nil means VC segment hooks are installed globally.")
+
+(defvar sleek-modeline-vc--keymap
+  (let ((map (make-sparse-keymap)))
+    (define-key map [mode-line mouse-1] #'sleek-modeline-vc--status)
+    map)
+  "Keymap active on the VC segment of `sleek-modeline'.")
 
 (defvar-local sleek-modeline-vc--state-cache 'unset
   "Buffer-local cached `vc-state' result.
@@ -188,6 +201,15 @@ upstream branch."
               (format "%s :: up to date" name))
              (t (format "%s :: %d ↓, %d ↑" name (car ab) (cdr ab))))))))))
 
+(defun sleek-modeline-vc--status ()
+  "Open a VC status buffer for the clicked window's repository.
+Uses `magit-status' if `sleek-modeline-vc-prefer-magit' is non-nil
+and Magit is installed, else `vc-dir' otherwise."
+  (interactive "@")
+  (if (and sleek-modeline-vc-prefer-magit (fboundp 'magit-status))
+      (call-interactively #'magit-status)
+    (vc-dir (or (vc-root-dir) default-directory))))
+
 (defun sleek-modeline-vc ()
   "Show version control info as [status-symbol] branch-name [icon].
 The branch name and icon use the mode-line foreground.
@@ -213,7 +235,9 @@ Returns nil if not in a version-controlled file or if an error occurs."
                          (icon (concat branch-str " " icon))
                          (t branch-str))))
           (sleek-modeline--maybe-dim-or-hide
-           (propertize content 'help-echo #'sleek-modeline-vc--help-echo)
+           (propertize content
+                       'help-echo #'sleek-modeline-vc--help-echo
+                       'local-map sleek-modeline-vc--keymap)
            sleek-modeline-hide-vc-branch-inactive)))
     (error nil)))
 

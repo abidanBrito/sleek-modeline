@@ -20,8 +20,10 @@
 ;; NOTE(abi): these get loaded only if available.
 (eval-when-compile
   (declare-function eglot-current-server "eglot")
+  (declare-function eglot-events-buffer "eglot")
   (declare-function jsonrpc-name "jsonrpc" t t)
   (declare-function lsp--workspace-server-id "ext:lsp-mode")
+  (declare-function lsp-describe-session "ext:lsp-mode")
   (declare-function nerd-icons-faicon "ext:nerd-icons")
   (defvar eglot--managed-mode)
   (defvar lsp--buffer-workspaces)
@@ -30,6 +32,12 @@
 (defvar sleek-modeline-lsp--enabled nil
   "Non-nil means LSP integration is enabled globally.
 Used as a sentinel to ensure hooks are only installed once.")
+
+(defvar sleek-modeline-lsp--keymap
+  (let ((map (make-sparse-keymap)))
+    (define-key map [mode-line mouse-1] #'sleek-modeline-lsp--describe)
+    map)
+  "Keymap active on the LSP segment of `sleek-modeline'.")
 
 (defvar-local sleek-modeline-lsp--cache nil
   "Cached propertized string for the LSP segment.
@@ -60,6 +68,11 @@ Only relevant when `sleek-modeline-lsp-show-name' is non-nil."
 (defface sleek-modeline-lsp-face
   '((t (:inherit font-lock-keyword-face :weight bold :slant normal)))
   "Face for the LSP indicator in `sleek-modeline'."
+  :group 'sleek-modeline-faces)
+
+(defface sleek-modeline-lsp-highlight-face
+  '((t (:inherit sleek-modeline-lsp-face :underline t)))
+  "Face used to highlight the LSP segment on mouse hover."
   :group 'sleek-modeline-faces)
 
 (defconst sleek-modeline-lsp--lsp-mode-hooks
@@ -99,6 +112,18 @@ falls back to `sleek-modeline-lsp-symbol'."
   (or (ensure-list (sleek-modeline-lsp--eglot-server-name))
       (sleek-modeline-lsp--lsp-mode-server-names)))
 
+(defun sleek-modeline-lsp--describe ()
+  "Describe the LSP session of the clicked window's buffer.
+Uses `lsp-describe-session' for `lsp-mode' and `eglot-events-buffer'
+for eglot."
+  (interactive "@")
+  (cond
+   ((bound-and-true-p eglot--managed-mode)
+    (call-interactively #'eglot-events-buffer))
+   ((bound-and-true-p lsp-mode)
+    (lsp-describe-session))
+   (t (user-error "No active LSP server in this buffer"))))
+
 (defun sleek-modeline-lsp--display-names (names)
   "Return the modeline text for server NAMES.
 Honors `sleek-modeline-lsp-collapse-names'."
@@ -117,7 +142,11 @@ Honors `sleek-modeline-lsp-collapse-names'."
          (tooltip (if names
                       (concat lsp-label " :: " (string-join names ", "))
                     lsp-label)))
-    (propertize text 'face 'sleek-modeline-lsp-face 'help-echo tooltip)))
+    (propertize text
+                'face 'sleek-modeline-lsp-face
+                'mouse-face 'sleek-modeline-lsp-highlight-face
+                'help-echo tooltip
+                'local-map sleek-modeline-lsp--keymap)))
 
 (defun sleek-modeline-lsp--eglot-update (&rest _)
   "Recompute the LSP cache from the current eglot state."

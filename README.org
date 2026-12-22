@@ -46,10 +46,10 @@ The defaults mirror what most modern editors show, and each segment can be toggl
 + Modal editing state marker (=evil= and =meow= support).
 + Line ending indicator (shown only for file-backed buffers). Click to toggle between LF and CRLF.
 + Encoding indicator (shown only for file-backed buffers), optionally hidden for UTF-8 and undecided encodings. Click to change the coding system.
-+ Version control segment: state symbol, branch name and icon, with state-aware coloring.
++ Version control segment: state symbol, branch name and icon, with state-aware coloring. Click to open =magit-status= or =vc-dir=.
 + Diagnostics segment: error, warning and info counts (supports both =flycheck= and =flymake=). Click to list all diagnostics.
 + Project name segment (supports both =projectile= and the built-in =project.el=).
-+ LSP indicator segment (supports both =eglot= and =lsp-mode= backends).
++ LSP indicator segment (supports both =eglot= and =lsp-mode= backends). Click to describe the LSP session.
 + Optional =nerd-icons= support throughout, with Unicode fallbacks when unavailable.
 + Optionally blank the mode-line on inactive windows, or hide it entirely in chosen major modes.
 + Adapts to theme changes automatically.
@@ -177,6 +177,7 @@ Built-in segments, in display order. Set a segment's /Switch/ to =nil= to hide i
 | =sleek-modeline-vc-show-icon=            | =t=     | Show a branch icon. Requires =nerd-icons=.                                                                                                        |
 | =sleek-modeline-vc-use-github-icon=      | =nil=   | Use the GitHub mark icon instead of the git branch icon.                                                                                          |
 | =sleek-modeline-vc-show-status-symbol=   | =t=     | Prefix the branch name with a symbol indicating VC state: =~= modified, =+= added, =-= removed, =!= conflict, =↓= needs update, =?= unregistered. |
+| =sleek-modeline-vc-prefer-magit=         | =t=     | Clicking the segment runs =magit-status= when Magit is installed, otherwise =vc-dir=.                                                             |
 | =sleek-modeline-hide-vc-icon-inactive=   | =nil=   | Hide the VC icon in inactive mode-lines.                                                                                                          |
 | =sleek-modeline-hide-vc-branch-inactive= | =nil=   | Hide the VC branch name in inactive mode-lines.                                                                                                   |
 
@@ -236,12 +237,12 @@ Several segments respond to the mouse. Hovering shows a short tooltip in the ech
 |-----------------+--------------------------------------------------------------------+------------------------------------------------------------------------------------------------|
 | Buffer name     | The file path, or a note when the buffer is not file-backed.       | N/A                                                                                            |
 | Major mode      | A hint to list minor modes.                                        | =mouse-1= pops up a menu of active minor modes, and selecting one describes it.                |
-| Version control | The VC backend and, for Git, commits behind/ahead of the upstream. | N/A                                                                                            |
+| Version control | The VC backend and, for Git, commits behind/ahead of the upstream. | =mouse-1= runs =magit-status= when available, otherwise =vc-dir=.                              |
 | Diagnostics     | A hint to list all diagnostics.                                    | =mouse-1= lists all diagnostics (=flycheck-list-errors= or =flymake-show-buffer-diagnostics=). |
 | Project         | The project backend and its root directory.                        | N/A                                                                                            |
 | Encoding        | The full coding system name.                                       | =mouse-1= runs =set-buffer-file-coding-system=.                                                |
 | Line ending     | The line-ending convention.                                        | =mouse-1= toggles between LF and CRLF.                                                         |
-| LSP             | The active LSP server name(s).                                     | N/A                                                                                            |
+| LSP             | The active LSP server name(s).                                     | =mouse-1= describes the session (=eglot-events-buffer= or =lsp-describe-session=).             |
 
 Dragging the mode-line with =mouse-1= still resizes the window. By default, =sleek-modeline-suppress-default-mouse= disables Emacs' other mode-line mouse actions and their hints.
 

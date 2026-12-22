@@ -58,7 +58,7 @@ Only relevant when `sleek-modeline-lsp-show-name' is non-nil."
   :group 'sleek-modeline)
 
 (defface sleek-modeline-lsp-face
-  '((t (:inherit font-lock-keyword-face :weight bold)))
+  '((t (:inherit font-lock-keyword-face :weight bold :slant normal)))
   "Face for the LSP indicator in `sleek-modeline'."
   :group 'sleek-modeline-faces)
 

@@ -115,6 +115,19 @@ If nil, derives from the `default' face background."
                     sleek-modeline-mode)
            (sleek-modeline--update-faces))))
 
+(defcustom sleek-modeline-inactive-background nil
+  "Custom background for inactive mode-lines.
+If nil, derives a color halfway between the active mode-line background
+and the `default' face background."
+  :type '(choice (const :tag "Derive from active background" nil)
+                 color)
+  :group 'sleek-modeline
+  :set (lambda (symbol value)
+         (set-default symbol value)
+         (when (and (boundp 'sleek-modeline-mode)
+                    sleek-modeline-mode)
+           (sleek-modeline--update-faces))))
+
 (defcustom sleek-modeline-hide-inactive nil
   "Whether to hide/blank the mode-line on unselected windows.
 When non-nil, all segment are hidden and the bar blends into the buffer's

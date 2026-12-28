@@ -104,11 +104,16 @@ side never starts with a dangling separator."
   :group 'sleek-modeline)
 
 (defcustom sleek-modeline-background nil
-  "Custom background for the mode-line.
-If nil, derives from `default` face."
+  "Custom background for the active mode-line.
+If nil, derives from the `default' face background."
   :type '(choice (const :tag "Derive from default" nil)
                  color)
-  :group 'sleek-modeline)
+  :group 'sleek-modeline
+  :set (lambda (symbol value)
+         (set-default symbol value)
+         (when (and (boundp 'sleek-modeline-mode)
+                    sleek-modeline-mode)
+           (sleek-modeline--update-faces))))
 
 (defcustom sleek-modeline-hide-inactive nil
   "Whether to hide/blank the mode-line on unselected windows.

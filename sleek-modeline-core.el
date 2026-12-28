@@ -186,28 +186,34 @@ forever on frames that fail to realise a background."
     (run-with-idle-timer 0.15 nil #'sleek-modeline--update-faces)))
 
 (defun sleek-modeline--update-faces ()
-  "Update mode-line face attributes based on current height settings.
-When `sleek-modeline-background' is explicitly defined, the value is
-used for the active mode-line.  Otherwise the mode-line backgrounds are
-derived by darkening the current `default' face, ensuring the modeline
-is always visually distinct from buffer content."
+  "Update the mode-line faces.
+The active modeline background is `sleek-modeline-background', or the `default'
+face background darkened.  The inactive background is
+`sleek-modeline-inactive-background', or a halfway blend of the active
+and `default' backgrounds.  With `sleek-modeline-hide-inactive' it matches the
+`default' background."
   (let* ((modeline-height (sleek-modeline--get-height))
-         ;; NOTE(abi): `face-background' can return nil or unspecified-bg on terminal frames
-         ;;            or before a theme has set the default face.
-         (raw-background (or sleek-modeline-background
-                             (face-background 'default nil t))))
+         ;; NOTE(abi): `face-background' can return nil or unspecified-bg on
+         ;;            terminal frames or before a theme has set the `default'
+         ;;            face.
+         (default-background (face-background 'default nil t))
+         (raw-background (or sleek-modeline-background default-background)))
 
     (if (not (sleek-modeline--valid-color-p raw-background))
         (sleek-modeline--schedule-face-retry)
       (setq sleek-modeline--face-retry-count 0)
-      (let* ((default-background raw-background)
+      (let* ((buffer-background (if (sleek-modeline--valid-color-p default-background)
+                                    default-background
+                                  raw-background))
              (modeline-background (if sleek-modeline-background
-                                      default-background
-                                    (sleek-modeline--darken default-background 0.30)))
-
-             (modeline-inactive-background (if sleek-modeline-hide-inactive
-                                               default-background
-                                             (sleek-modeline--darken default-background 0.15))))
+                                      raw-background
+                                    (sleek-modeline--darken raw-background 0.30)))
+             (modeline-inactive-background
+              (cond
+               (sleek-modeline-hide-inactive buffer-background)
+               (sleek-modeline-inactive-background)
+               (t (sleek-modeline--blend-colors modeline-background
+                                                buffer-background 0.5)))))
 
         (when (facep 'mode-line)
           (set-face-attribute 'mode-line nil

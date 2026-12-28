@@ -133,6 +133,7 @@ All options live under =M-x= =customize-group= =RET= =sleek-modeline=, and all f
 | =sleek-modeline-height=                         | =nil=   | Custom box height in pixels. Overrides =sleek-modeline-size= when set.                                                      |
 | =sleek-modeline-show-icons=                     | =t=     | Show nerd-icons throughout. Requires =nerd-icons=.                                                                          |
 | =sleek-modeline-background=                     | =nil=   | Custom mode-line background color. If =nil=, derives from the =default= face.                                               |
+| =sleek-modeline-inactive-background=            | =nil=   | Custom inactive mode-line background color. If =nil=, blends the active and =default= backgrounds.                          |
 | =sleek-modeline-edge-padding=                   | =2=     | Number of spaces added at the left and right edges.                                                                         |
 | =sleek-modeline-highlight-modified-buffer-name= | =t=     | Highlight the buffer name when it has unsaved changes.                                                                      |
 | =sleek-modeline-separator=                      | =" » "= | Separator string between right-side segments.                                                                               |
